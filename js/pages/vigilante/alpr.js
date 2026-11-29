@@ -50,7 +50,9 @@ async function carregar(context) {
   const badge = document.getElementById('badgeAlpr');
   if (!lista) return;
   try {
-    const eventos = await api(`/eventos-alpr?limite=${LIMITE}`);
+    // Um 401 aqui não derruba a sessão: a API antiga responde 401 ("chave de API") nesta rota,
+    // e isso deslogava o vigilante. Sessão vencida de verdade é pega pelo refresh das vagas.
+    const eventos = await api(`/eventos-alpr?limite=${LIMITE}`, { expireSessionOn401: false });
     lista.innerHTML = eventos.length
       ? eventos.map(itemHtml).join('')
       : '<p class="text-secondary mb-0">Nenhuma placa lida ainda.</p>';
@@ -65,8 +67,8 @@ async function carregar(context) {
     eventos.forEach((e) => vistos.add(e.idEventoAlpr));
     primeira = false;
   } catch (error) {
-    // 403/404: perfil sem acesso ou API sem a rota (versão antiga). Para de consultar.
-    if (error.status === 403 || error.status === 404) {
+    // 401/403/404: API sem a rota para o vigilante (versão antiga) ou perfil sem acesso. Para de consultar.
+    if ([401, 403, 404].includes(error.status)) {
       lista.innerHTML = '<p class="text-secondary mb-0">Leituras da câmera indisponíveis.</p>';
       window.clearInterval(timer);
       timer = null;

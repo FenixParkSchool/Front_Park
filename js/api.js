@@ -8,7 +8,10 @@ function dispatchApiEvent(name, detail = {}) {
   window.dispatchEvent(new CustomEvent(name, { detail }));
 }
 
-export async function api(path, options = {}) {
+// expireSessionOn401: false = um 401 desta chamada NÃO encerra a sessão (só rejeita a promessa).
+// Para consultas acessórias (ex.: painel da câmera) que podem receber 401 por outro motivo;
+// a expiração real continua sendo detectada pelas chamadas principais da página.
+export async function api(path, { expireSessionOn401 = true, ...options } = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     credentials: 'include',
@@ -28,7 +31,7 @@ export async function api(path, options = {}) {
       ? serverMessage
       : statusMessages[response.status] || 'Não foi possível concluir a operação.';
 
-    if (response.status === 401) dispatchApiEvent('parkschool:session-expired');
+    if (response.status === 401 && expireSessionOn401) dispatchApiEvent('parkschool:session-expired');
     if (response.status === 403) dispatchApiEvent('parkschool:access-forbidden', { message });
     throw Object.assign(new Error(message), { status: response.status });
   }

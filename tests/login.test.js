@@ -163,3 +163,28 @@ test('a tela de login não exibe ações simuladas nem persiste credenciais no n
   assert.match(readFileSync(new URL('../pages/perfil.html', import.meta.url), 'utf8'), /<h1[^>]*>Meu perfil<\/h1>/u);
   assert.ok(root.endsWith('/Front_Park/'));
 });
+
+test('401 encerra a sessão por padrão, mas não quando a chamada pede expireSessionOn401: false', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const eventos = [];
+  globalThis.fetch = async (_url, options) => {
+    assert.equal('expireSessionOn401' in options, false, 'a opção não vai para o fetch');
+    return { ok: false, status: 401, json: async () => ({ error: 'Chave de API inválida.' }) };
+  };
+  Object.defineProperty(globalThis, 'window', {
+    value: { dispatchEvent: (event) => eventos.push(event.type) },
+    configurable: true,
+    writable: true,
+  });
+  try {
+    await assert.rejects(api('/eventos-alpr', { expireSessionOn401: false }), { status: 401 });
+    assert.deepEqual(eventos, []);
+    await assert.rejects(api('/me'), { status: 401 });
+    assert.deepEqual(eventos, ['parkschool:session-expired']);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow);
+    else delete globalThis.window;
+  }
+});
