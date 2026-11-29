@@ -1,6 +1,7 @@
 //Arquivo:Front_Park/js/pages/vigilante/index.js
 import { api } from '../../services/auth.js';
 import { initVigilanteActions } from './actions.js';
+import { initAlpr } from './alpr.js';
 import { renderNotifications } from './notifications.js';
 import { loadReservas } from './reservations.js';
 import { loadVagas, renderVacancies, updateMetrics } from './vacancies.js';
@@ -39,6 +40,7 @@ export function init() {
   }).catch(() => {});
  
   initVigilanteActions({ refresh, showToast });
+  initAlpr(context); // leituras da câmera: atualiza sozinho, separado do refresh das vagas
   renderVacancies(); // mostra "Carregando..."
   updateMetrics();
   refresh();

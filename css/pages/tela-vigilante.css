@@ -775,3 +775,32 @@ body.vigilante-page .vaga-card:hover {
   --tipo: var(--s-occupied);
   background: color-mix(in srgb, var(--s-occupied) 18%, #fff);
 }
+
+/* ---- Leituras da câmera (ALPR) ---- */
+.alpr-placa {
+  font-family: var(--font-family-mono, ui-monospace, Consolas, monospace);
+  letter-spacing: 0.05em;
+}
+
+.alpr-badge {
+  border: 1px solid currentColor;
+  background: transparent;
+  margin-right: var(--spacing-2);
+}
+
+.alpr-ok .notification-avatar   { background: rgba(16, 185, 129, 0.15); color: var(--color-success); }
+.alpr-warn .notification-avatar { background: rgba(245, 158, 11, 0.15); color: var(--color-warning); }
+.alpr-bad .notification-avatar  { background: rgba(239, 68, 68, 0.12);  color: var(--color-danger); }
+.alpr-ok .alpr-badge   { color: var(--color-success-hover); }
+.alpr-warn .alpr-badge { color: var(--color-warning-hover); }
+.alpr-bad .alpr-badge  { color: var(--color-danger-hover); }
+
+/* leitura que acabou de chegar: destaque curto */
+.alpr-novo { animation: alpr-chegou 2.5s ease-out; }
+@keyframes alpr-chegou {
+  from { background: rgba(59, 130, 246, 0.14); }
+  to   { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alpr-novo { animation: none; }
+}

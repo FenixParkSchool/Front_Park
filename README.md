@@ -35,3 +35,6 @@ A arquitetura do projeto baseia-se em carregamento dinâmico e forte modulariza�
 
 O comando `npm run build` usa `.env.production`, com a API `https://apit13-tecin-dne5h7gydzbvgzhn.centralus-01.azurewebsites.net`. Se a hospedagem definir `VITE_API_BASE_URL`, atualize essa variável também: ela tem prioridade sobre o arquivo. A URL é incorporada durante o build; gere novamente e publique `dist/` após alterá-la. No Azure do backend, configure `API_ORIGIN` com essa mesma URL e `FRONTEND_ORIGIN` com a origem do frontend publicado.
 
+
+## Leituras da câmera (tela do vigilante)
+O painel "Leituras da câmera" (`js/pages/vigilante/alpr.js`) mostra as últimas placas lidas pelo microsserviço ALPR, com o que o sistema encontrou (funcionário, visita de hoje, sem reserva, não cadastrada). Usa `GET /eventos-alpr` da API (login de vigilante ou admin) e atualiza a cada 10 s, só com a aba visível: a API limita 300 requisições a cada 15 min por IP. Se a API ainda não tiver a rota (versão antiga), o painel mostra "indisponível" e para de consultar.
