@@ -2,6 +2,7 @@
 import { api } from '../../services/auth.js';
 import { initVigilanteActions } from './actions.js';
 import { initAlpr } from './alpr.js';
+import { initCameraAoVivo } from './camera-ao-vivo.js';
 import { renderNotifications } from './notifications.js';
 import { loadReservas } from './reservations.js';
 import { loadVagas, renderVacancies, updateMetrics } from './vacancies.js';
@@ -41,6 +42,7 @@ export function init() {
  
   initVigilanteActions({ refresh, showToast });
   initAlpr(context); // leituras da câmera: atualiza sozinho, separado do refresh das vagas
+  initCameraAoVivo(context); // painel de demo: só liga com ?camera=local na URL
   renderVacancies(); // mostra "Carregando..."
   updateMetrics();
   refresh();

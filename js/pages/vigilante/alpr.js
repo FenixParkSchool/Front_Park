@@ -3,36 +3,23 @@
 // e o que o sistema sabe de cada uma (funcionário, visita com reserva, não cadastrada...).
 import { api } from '../../services/auth.js';
 import { escapeHtml } from '../../shared/utils.js';
+import { ESTILO, hora } from './camera-prova.js';
 
 // 10 s = 90 req/15 min. A API limita 300 req/15 min POR IP, e na rede do Senac todos
 // (site, vigilante e a câmera) saem pelo mesmo IP: não consultar mais rápido que isso.
 const REFRESH_MS = 10_000;
 const LIMITE = 8;
 
-// situação -> [classe de cor, ícone, rótulo curto]
-const ESTILO = {
-  FUNCIONARIO: ['ok', 'fa-id-badge', 'Funcionário'],
-  VISITA_HOJE: ['ok', 'fa-user-check', 'Visita hoje'],
-  RESERVA_HOJE: ['ok', 'fa-calendar-check', 'Reserva hoje'],
-  FUNCIONARIO_INATIVO: ['warn', 'fa-user-slash', 'Funcionário inativo'],
-  VISITANTE_SEM_RESERVA_HOJE: ['warn', 'fa-calendar-xmark', 'Sem reserva hoje'],
-  NAO_CADASTRADO: ['bad', 'fa-circle-question', 'Não cadastrada'],
-};
-
 const vistos = new Set();
 let primeira = true;
 let timer = null;
-
-const hora = (iso) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-};
+let ctx = null; // context guardado no initAlpr, para recarregarLeituras()
 
 function itemHtml(e) {
   const ident = e.identificacao ?? {};
   const [cor, icone, rotulo] = ESTILO[ident.situacao] ?? ['bad', 'fa-circle-question', ident.situacao ?? '—'];
   const novo = !primeira && !vistos.has(e.idEventoAlpr);
-  return `<article class="notification-item alpr-item alpr-${cor}${novo ? ' alpr-novo' : ''}">
+  return `<article class="notification-item alpr-item alpr-${cor}${novo ? ' alpr-novo' : ''}" data-id="${escapeHtml(e.idEventoAlpr)}">
     <div class="notification-avatar"><i class="fa-solid ${icone}" aria-hidden="true"></i></div>
     <div class="notification-content">
       <div><b class="alpr-placa">${escapeHtml(e.placa)}</b> <span class="time">${escapeHtml(hora(e.capturadoEm))}</span></div>
@@ -45,10 +32,11 @@ function itemHtml(e) {
   </article>`;
 }
 
+// Devolve os eventos carregados, ou null se deu erro (usado pelo painel "Câmera ao vivo").
 async function carregar(context) {
   const lista = document.getElementById('listaAlpr');
   const badge = document.getElementById('badgeAlpr');
-  if (!lista) return;
+  if (!lista) return null;
   try {
     // Um 401 aqui não derruba a sessão: a API antiga responde 401 ("chave de API") nesta rota,
     // e isso deslogava o vigilante. Sessão vencida de verdade é pega pelo refresh das vagas.
@@ -66,19 +54,27 @@ async function carregar(context) {
     }
     eventos.forEach((e) => vistos.add(e.idEventoAlpr));
     primeira = false;
+    return eventos;
   } catch (error) {
     // 401/403/404: API sem a rota para o vigilante (versão antiga) ou perfil sem acesso. Para de consultar.
     if ([401, 403, 404].includes(error.status)) {
       lista.innerHTML = '<p class="text-secondary mb-0">Leituras da câmera indisponíveis.</p>';
       window.clearInterval(timer);
       timer = null;
-      return;
+      return null;
     }
     lista.innerHTML = `<p class="text-danger mb-0" role="alert">${escapeHtml(error.message || 'Não foi possível carregar as leituras.')}</p>`;
+    return null;
   }
 }
 
+// Força a atualização na hora (o painel "Câmera ao vivo" chama ao ver uma leitura nova).
+export function recarregarLeituras() {
+  return ctx ? carregar(ctx) : Promise.resolve(null);
+}
+
 export function initAlpr(context) {
+  ctx = context;
   carregar(context);
   timer = window.setInterval(() => {
     if (!document.hidden) carregar(context); // aba escondida não gasta o limite de requisições

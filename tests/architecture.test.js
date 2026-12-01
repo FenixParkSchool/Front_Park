@@ -58,6 +58,17 @@ test('estilos de hover e overflow do Vigilante não vazam para o mapa do Admin',
   assert.doesNotMatch(securityCss, /(?:^|\n)\s*\.vaga-card:hover\s*\{/u);
 });
 
+test('painel "Câmera ao vivo" começa escondido e a CSP libera só a porta 8765 do 127.0.0.1', () => {
+  const vigilanteHtml = readFileSync(join(pagesDirectory, 'tela-vigilante.html'), 'utf8');
+  const headers = readFileSync(join(projectRoot, 'public/_headers'), 'utf8');
+
+  assert.match(vigilanteHtml, /<section[^>]*id="painelCameraAoVivo"[^>]*\shidden[\s>]/u);
+  const csp = headers.match(/Content-Security-Policy:([^\r\n]+)/u)?.[1] ?? '';
+  const diretiva = (nome) => csp.split(';').map((d) => d.trim()).find((d) => d.startsWith(`${nome} `)) ?? '';
+  assert.match(diretiva('img-src'), /(?:^|\s)http:\/\/127\.0\.0\.1:8765(?:\s|$)/u);
+  assert.match(diretiva('connect-src'), /(?:^|\s)http:\/\/127\.0\.0\.1:8765(?:\s|$)/u);
+});
+
 test('fontes do frontend são UTF-8, textos não têm acentos substituídos e páginas carregam recursos tipográficos', () => {
   for (const sourcePath of sourceFiles) {
     const filename = sourcePath.slice(projectRoot.length + 1);
