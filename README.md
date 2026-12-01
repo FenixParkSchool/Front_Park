@@ -38,3 +38,6 @@ O comando `npm run build` usa `.env.production`, com a API `https://apit13-tecin
 
 ## Leituras da câmera (tela do vigilante)
 O painel "Leituras da câmera" (`js/pages/vigilante/alpr.js`) mostra as últimas placas lidas pelo microsserviço ALPR, com o que o sistema encontrou (funcionário, visita de hoje, sem reserva, não cadastrada). Usa `GET /eventos-alpr` da API (login de vigilante ou admin) e atualiza a cada 10 s, só com a aba visível: a API limita 300 requisições a cada 15 min por IP. Se a API ainda não tiver a rota (versão antiga), o painel mostra "indisponível" e para de consultar.
+
+## Câmera ao vivo (demo da portaria)
+`pages/tela-vigilante.html?camera=local` liga o painel "Câmera ao vivo" (`js/pages/vigilante/camera-ao-vivo.js`): vídeo e status vêm do `alpr_park` rodando com `--stream` em `http://127.0.0.1:8765` (`?camera=local:<porta>` para outra porta, só no site local: a CSP publicada libera apenas a 8765). Sem o parâmetro, o painel fica escondido e nada é enviado para `127.0.0.1`.

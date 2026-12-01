@@ -101,7 +101,24 @@
       </div>
  
     </section>
- 
+
+    <!-- CÂMERA AO VIVO (demo: só com ?camera=local) -->
+    <section class="panel alpr-live-panel" id="painelCameraAoVivo" aria-labelledby="cameraAoVivoTitulo" hidden>
+      <div class="panel-header compact">
+        <div>
+          <h2 id="cameraAoVivoTitulo">Câmera ao vivo</h2>
+          <p>Reconhecimento de placas na entrada</p>
+        </div>
+        <span class="alpr-live-status" id="statusCameraAoVivo">conectando...</span>
+      </div>
+      <div class="alpr-live-body">
+        <img id="videoCameraAoVivo" class="alpr-live-video" alt="Imagem ao vivo da câmera da portaria">
+        <div id="provaAlpr" class="alpr-prova alpr-prova-vazia" aria-live="polite">
+          <p class="text-secondary mb-0">Mostre uma placa para a câmera.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- PAINEL PRINCIPAL -->
     <div class="dashboard-grid">
  
